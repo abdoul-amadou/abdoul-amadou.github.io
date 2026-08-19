@@ -122,6 +122,11 @@
   .filter-btn.active{ background:var(--text); color:var(--bg); border-color:var(--text); }
 
   .project-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-top:28px; }
+  .project-card-link{
+    display:block; text-decoration:none; color:inherit; transition:transform .15s ease;
+  }
+  .project-card-link:hover{ transform:translateY(-2px); }
+  .project-card-link:hover .card{ border-color:var(--teal); }
   .card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
     padding:22px; display:flex; flex-direction:column; gap:10px;
@@ -357,7 +362,8 @@ const PROJECTS = [
     category: 'cti',
     title: 'Forum Takedown & Offender Migration Modeling',
     desc: 'Causal and epidemic-style modeling of how underground-forum actors migrate after takedowns, built on the CrimeBB dataset.',
-    meta: 'Strongest publication candidate · in progress'
+    meta: 'Strongest publication candidate · in progress',
+    link: 'forum-takedown-offender-migration-modeling.html'
   },
   {
     category: 'cti',
@@ -415,16 +421,21 @@ function renderProjects(filter){
   const grid = document.getElementById('projectGrid');
   grid.innerHTML = '';
   PROJECTS.filter(p => filter === 'all' || p.category === filter).forEach(p => {
-    const card = document.createElement('div');
-    card.className = 'card' + (p.placeholder ? ' placeholder' : '');
-    card.innerHTML = `
-      <span class="tag ${TAG_CLASS[p.category]}">${TAG_LABEL[p.category]}</span>
-      <h3>${p.title}</h3>
-      <p>${p.desc}</p>
-      <div class="meta">${p.meta}</div>
-    `;
-    grid.appendChild(card);
-  });
+  const cardWrap = document.createElement(p.link ? 'a' : 'div');
+  cardWrap.className = p.link ? 'project-card-link' : 'card-wrap';
+  if (p.link) cardWrap.href = p.link;
+
+  const card = document.createElement('div');
+  card.className = 'card' + (p.placeholder ? ' placeholder' : '');
+  card.innerHTML = `
+    <span class="tag ${TAG_CLASS[p.category]}">${TAG_LABEL[p.category]}</span>
+    <h3>${p.title}</h3>
+    <p>${p.desc}</p>
+    <div class="meta">${p.meta}</div>
+  `;
+  cardWrap.appendChild(card);
+  grid.appendChild(cardWrap);
+});
 }
 
 function renderPublications(){
